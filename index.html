@@ -898,7 +898,8 @@ function render(){
   else if(view==='suggested')h+=suggestedView();
   else{
     var shown=all.filter(function(c){return c.status===view&&(owner==='All'||c.owner===owner)});
-    shown.sort(function(a,b){return(a.due||'9999').localeCompare(b.due||'9999')||String(a.lead).localeCompare(String(b.lead))});
+    var noCopy=function(c){return String(c.body||'').trim()?0:1}; // cards without copy go to the bottom (Evan 2026-12-02)
+    shown.sort(function(a,b){return noCopy(a)-noCopy(b)||(a.due||'9999').localeCompare(b.due||'9999')||String(a.lead).localeCompare(String(b.lead))});
     // cards with a section field are grouped under that heading, above the rest (Evan 2026-12-02)
     var secs=[],bySec={};shown.forEach(function(c){var s=c.section||'';if(!bySec[s]){bySec[s]=[];secs.push(s)}bySec[s].push(c)});
     secs.sort(function(a,b){return(a==='')-(b==='')});
