@@ -342,7 +342,7 @@ function act(id,kind){
   var before=cards[id];setStatus('Saving…');
   saveCard(id,function(c){
     if(!c)return false;
-    if(kind==='sent'){c.status='waiting';c.sentAt=Date.now();c.sentBy=who();c.flag=null;c.followup=null;c.replied=null;c.due=inDays(7)} // check again in a week; editable on the card
+    if(kind==='sent'){c.status='waiting';c.section=null;c.sentAt=Date.now();c.sentBy=who();c.flag=null;c.followup=null;c.replied=null;c.due=inDays(7)} // check again in a week; editable on the card
     if(kind==='reply'||kind==='dismiss'||kind==='close')c.status='done';
     if(kind==='again'){c.lastSent=lastSentOf(c);c.followup=true;c.status='todo';c.body='';c.due=today()}
     if(kind==='reopen')c.status='todo';
@@ -908,7 +908,11 @@ function render(){
   else{
     var shown=all.filter(function(c){return c.status===view&&(owner==='All'||c.owner===owner)});
     shown.sort(function(a,b){return(a.due||'9999').localeCompare(b.due||'9999')||String(a.lead).localeCompare(String(b.lead))});
-    h+=shown.length?shown.map(cardHtml).join(''):'<div class="empty">'+(loadedOnce?'Nothing here.':'Loading…')+'</div>';
+    // cards with a section field are grouped under that heading, above the rest (Evan 2026-12-02)
+    var secs=[],bySec={};shown.forEach(function(c){var s=c.section||'';if(!bySec[s]){bySec[s]=[];secs.push(s)}bySec[s].push(c)});
+    secs.sort(function(a,b){return(a==='')-(b==='')});
+    if(shown.length&&secs[0])h+=secs.map(function(s){return'<div class="ttngroup">'+esc(s||'Follow-ups')+' ('+bySec[s].length+')</div>'+bySec[s].map(cardHtml).join('')}).join('');
+    else h+=shown.length?shown.map(cardHtml).join(''):'<div class="empty">'+(loadedOnce?'Nothing here.':'Loading…')+'</div>';
   }
   var st=document.getElementById('status');var stText=st?st.textContent:'';var stErr=st&&st.className==='err';
   var lq=document.getElementById('lq');var lqFocus=lq&&active===lq;
