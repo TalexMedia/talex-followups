@@ -149,7 +149,6 @@ h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:1.4rem;letter-s
 .epnote{margin:4px 0 6px;padding:8px 12px;border-left:3px solid #A3305F;background:#FBEFF4;border-radius:0 8px 8px 0;font-size:.88rem;color:var(--txt2);white-space:pre-wrap}
 .vid{padding:0 16px 8px;font-size:.88rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .vid code{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:.82rem;word-break:break-all}
-.vid a{color:var(--o)}.vid.where{color:var(--txt3);font-size:.8rem;margin-top:-4px}
 .plat{margin:10px 16px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
 .plat .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border-bottom:1px solid var(--border);flex-wrap:wrap}
 .plat .pn{font-weight:700;font-size:.92rem}
@@ -189,7 +188,7 @@ var meSel=document.getElementById('me');
 var TABS={suggested:'Suggested',todo:'Not sent yet',waiting:'Waiting on reply',tasks:'Tasks',docs:'Docs to review',posts:'Posts',archive:'Archive',leads:'Leads',ttn:'TTN'};
 var SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
 var TABICON={posts:SV+'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>',ttn:SV+'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M12 10h.01"/></svg>',suggested:SV+'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>',tasks:SV+'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>',todo:SV+'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>',waiting:SV+'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',docs:SV+'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',archive:SV+'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>',leads:SV+'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-3-5.5"/></svg>'};
-var cards={},leads={},docs={},tasks={},suggestions={},ttn={},posts={},editingPost={},postingPost={},noteDraft={},linkEdit={},editingTtn={},editingTask={},editingDoc={},view='todo',owner='All',openLead=null,convFilter='All',leadQuery='',editing={},conflicts={},flagging={},adding=null,loadedOnce=false;
+var cards={},leads={},docs={},tasks={},suggestions={},ttn={},posts={},editingPost={},postingPost={},noteDraft={},editingTtn={},editingTask={},editingDoc={},view='todo',owner='All',openLead=null,convFilter='All',leadQuery='',editing={},conflicts={},flagging={},adding=null,loadedOnce=false;
 
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 meSel.value=store('fu-me')||'';
@@ -220,7 +219,7 @@ function replyOf(c){
 function hasNewReply(c){var l=c.leadId&&leads[c.leadId];return!!(l&&l.lastInboundAt&&c.status!=='done'&&c.sentAt&&l.lastInboundAt>c.sentAt)}
 function chanOf(e){return e.dir==='call'||e.channel==='Call'?'Call':e.channel==='LinkedIn'?'LinkedIn':e.channel==='Email'?'Email':'Other'}
 function leadName(lid){return(leads[lid]&&leads[lid].name)||lid}
-function busy(){return Object.keys(editing).length||Object.keys(editingDoc).length||Object.keys(editingTask).length||Object.keys(editingTtn).length||Object.keys(flagging).length||adding||Object.keys(editingPost).length||Object.keys(postingPost).length||Object.keys(linkEdit).length||Object.keys(noteDraft).some(function(k){return noteDraft[k].text})}
+function busy(){return Object.keys(editing).length||Object.keys(editingDoc).length||Object.keys(editingTask).length||Object.keys(editingTtn).length||Object.keys(flagging).length||adding||Object.keys(editingPost).length||Object.keys(postingPost).length||Object.keys(noteDraft).some(function(k){return noteDraft[k].text})}
 
 function load(quiet){
   return fetch(ROOT+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(v){
@@ -751,9 +750,7 @@ function postHtml(p){
   var h='<article class="card post" data-post="'+esc(p.id)+'"><div class="top"><div class="lead">'+esc(p.title||p.id)+'</div><div class="chips">'+ownerChip(p.owner);
   h+=g.done?'<span class="chip sent">All posted</span>':g.po?'<span class="chip sent">Posted '+g.po+'/'+g.n+'</span>':g.ap===g.n?'<span class="chip sent">Ready to post</span>':'<span class="chip">Approved '+g.ap+'/'+g.n+'</span>';
   h+='</div></div>';
-  h+='<div class="vid"><span>Video</span><code>'+esc(p.file||'')+'</code><button class="btn" data-pa="copyfile">Copy file name</button>'+(p.videoLink?'<a href="'+esc(p.videoLink)+'" target="_blank" rel="noopener">Open video ↗</a>':'')+'<button class="btn link" data-pa="link">'+(p.videoLink?'Change link':'Add video link')+'</button></div>';
-  if(p.folder)h+='<div class="vid where">On Evan\'s PC in '+esc(p.folder)+'</div>';
-  if(linkEdit[p.id]!=null)h+='<div class="edit"><label>Video link (Drive, Dropbox…), or leave blank to remove it</label><input data-pl="1" placeholder="https://" value="'+esc(linkEdit[p.id])+'"></div><div class="actions"><button class="btn primary" data-pa="savelink">Save link</button><button class="btn" data-pa="cancellink">Cancel</button></div>';
+  h+='<div class="vid"><span>Video</span><code>'+esc(p.file||'')+'</code><button class="btn" data-pa="copyfile">Copy file name</button></div>';
   platKeys(p).forEach(function(k){h+=platHtml(p,k)});
   var ns=p.notes||[];
   h+='<div class="pnotes"><div class="dh">Notes'+(ns.length?' ('+ns.filter(function(n){return!n.done}).length+' open)':'')+'</div>';
@@ -783,8 +780,6 @@ function postAct(id,a,b){
   var pe=b.closest('.plat'),k=pe&&pe.dataset.plat,ek=id+'|'+k,x=k&&p.platforms[k],name=x&&(x.name||k);
   if(a==='copyfile')return copy(p.file||'',b);
   if(a==='copy')return copy(x[b.dataset.f]||'',b);
-  if(a==='link'){linkEdit[id]=p.videoLink||'';render();var li=app.querySelector('[data-post="'+id+'"] [data-pl]');if(li)li.focus();return}
-  if(a==='cancellink'){delete linkEdit[id];blur();return render()}
   if(a==='edit'){var f0={};pfields(k).forEach(function(f){f0[f]=x[f]||''});editingPost[ek]={start:f0,draft:JSON.parse(JSON.stringify(f0))};return render()}
   if(a==='cancel'){delete editingPost[ek];blur();return render()}
   if(a==='usesaved'){delete editingPost[ek];blur();return load(true)}
@@ -804,9 +799,6 @@ function postAct(id,a,b){
       cx.editedBy=who();cx.editedAt=Date.now();addLog(cur,'edited the '+name+' copy'+(back?' (back to Draft)':''));return cur;
     };
     msg='Saved. Claude sees the edit next time it checks the posts.';
-  }else if(a==='savelink'){
-    var v=String(linkEdit[id]||'').trim();
-    mutate=function(cur){if(!cur)return false;cur.videoLink=v;addLog(cur,v?'set the video link':'removed the video link');return cur};
   }else if(a==='addnote'){
     var nd=noteDraft[id]||{},t=String(nd.text||'').trim();if(!t){setStatus('Write the note first.',true);return}
     mutate=function(cur){if(!cur)return false;cur.notes=(cur.notes||[]).concat([{at:Date.now(),by:who(),text:t,about:nd.about||''}]);addLog(cur,'added a note'+(nd.about?' on '+nd.about:'')+': '+(t.length>80?t.slice(0,78)+'…':t));return cur};
@@ -832,7 +824,6 @@ function postAct(id,a,b){
   saveItem('posts',id,mutate).then(function(r){
     if(r===false){setStatus('That post or note is gone; reloading.',true);return load(true)}
     if(a==='save'||a==='keepmine')delete editingPost[ek];
-    if(a==='savelink')delete linkEdit[id];
     if(a==='addnote')delete noteDraft[id];
     if(a==='savepost')delete postingPost[ek];
     blur();setStatus(msg);render();
@@ -932,7 +923,6 @@ app.addEventListener('input',function(ev){
   // keep what is typed in state, so a redraw never loses it
   if(el.dataset.pf&&editingPost[ek]){editingPost[ek].draft[el.dataset.pf]=el.value;var c=pl.querySelector('[data-pcnt="'+el.dataset.pf+'"]');if(c)c.outerHTML=cntHtml(pl.dataset.plat,el.dataset.pf,el.value)}
   if(el.dataset.pu)postingPost[ek]=el.value;
-  if(el.dataset.pl)linkEdit[pid]=el.value;
   if(el.dataset.pn||el.dataset.pab){var nd=noteDraft[pid]=noteDraft[pid]||{text:'',about:''};if(el.dataset.pn)nd.text=el.value;else nd.about=el.value}
 });
 app.addEventListener('click',function(ev){
