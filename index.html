@@ -145,6 +145,27 @@ h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:1.4rem;letter-s
 .flagwhy{margin:0 16px 10px;padding:8px 12px;border-left:3px solid var(--red);background:var(--red-bg);font-size:.9rem}
 .cf{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
 .ev .sum{font-size:.72rem;color:var(--txt3);border:1px solid var(--border);border-radius:999px;padding:0 6px}
+.tab.posts{--c:#A3305F;--cb:#FBEFF4}
+.epnote{margin:4px 0 6px;padding:8px 12px;border-left:3px solid #A3305F;background:#FBEFF4;border-radius:0 8px 8px 0;font-size:.88rem;color:var(--txt2);white-space:pre-wrap}
+.vid{padding:0 16px 8px;font-size:.88rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vid code{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:.82rem;word-break:break-all}
+.vid a{color:var(--o)}.vid.where{color:var(--txt3);font-size:.8rem;margin-top:-4px}
+.plat{margin:10px 16px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.plat .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.plat .pn{font-weight:700;font-size:.92rem}
+.plat .fl{display:flex;justify-content:space-between;gap:8px;padding:8px 12px 0;font-size:.8rem;color:var(--txt2)}
+.plat .msg{margin:6px 12px 8px}.plat .actions{padding:2px 12px 10px}.plat .edit{padding:4px 12px}.plat .edit textarea{min-height:140px}
+.plat .orig{margin:0 12px 8px}.plat .orig summary{cursor:pointer;color:var(--txt2);font-size:.82rem}.plat .orig .msg{margin:6px 0 0;color:var(--txt2)}
+.plat.st-posted{border-color:var(--green-border)}.plat.st-skip{opacity:.6}
+.cnt{font-size:.75rem;color:var(--txt3);white-space:nowrap}.cnt.over{color:var(--red);font-weight:700}
+.chip.pst-approved{border-color:var(--blue-border);color:var(--blue);background:var(--blue-bg)}
+.chip.pst-posted{border-color:var(--green-border);color:var(--green);background:var(--green-bg)}
+.chip.edited{border-color:var(--amber-border);color:var(--amber);background:var(--amber-bg)}
+.pnotes{margin:4px 16px 8px}.pnotes .dh{font-size:.78rem;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 4px}
+.pnote{font-size:.9rem;padding:6px 10px;border-left:3px solid var(--border-strong);background:var(--surface2);margin:6px 0;border-radius:0 6px 6px 0}
+.pnote .pt{white-space:pre-wrap;word-break:break-word}.pnote .pm{font-size:.75rem;color:var(--txt3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pnote.done .pt{text-decoration:line-through;color:var(--txt3)}.pnote .btn.link{padding:0 2px;font-size:.75rem}
+.pnotes .edit{padding:0}.pnotes .edit textarea{min-height:60px}
 @media (max-width:560px){h1{font-size:2rem}.edit .row{grid-template-columns:1fr}.meta b{width:52px}}
 </style>
 </head>
@@ -165,10 +186,10 @@ var DB='https://talex-media-default-rtdb.firebaseio.com/drafts/';
 var KEY=(location.hash.match(/k=([a-z0-9-]{6,80})/)||[])[1]||'';
 var app=document.getElementById('app');
 var meSel=document.getElementById('me');
-var TABS={suggested:'Suggested',todo:'Not sent yet',waiting:'Waiting on reply',tasks:'Tasks',docs:'Docs to review',archive:'Archive',leads:'Leads',ttn:'TTN'};
+var TABS={suggested:'Suggested',todo:'Not sent yet',waiting:'Waiting on reply',tasks:'Tasks',docs:'Docs to review',posts:'Posts',archive:'Archive',leads:'Leads',ttn:'TTN'};
 var SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
-var TABICON={ttn:SV+'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M12 10h.01"/></svg>',suggested:SV+'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>',tasks:SV+'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>',todo:SV+'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>',waiting:SV+'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',docs:SV+'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',archive:SV+'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>',leads:SV+'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-3-5.5"/></svg>'};
-var cards={},leads={},docs={},tasks={},suggestions={},ttn={},editingTtn={},editingTask={},editingDoc={},view='todo',owner='All',openLead=null,convFilter='All',leadQuery='',editing={},conflicts={},flagging={},adding=null,loadedOnce=false;
+var TABICON={posts:SV+'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>',ttn:SV+'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M12 10h.01"/></svg>',suggested:SV+'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>',tasks:SV+'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>',todo:SV+'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>',waiting:SV+'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',docs:SV+'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',archive:SV+'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>',leads:SV+'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-3-5.5"/></svg>'};
+var cards={},leads={},docs={},tasks={},suggestions={},ttn={},posts={},editingPost={},postingPost={},noteDraft={},linkEdit={},editingTtn={},editingTask={},editingDoc={},view='todo',owner='All',openLead=null,convFilter='All',leadQuery='',editing={},conflicts={},flagging={},adding=null,loadedOnce=false;
 
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 meSel.value=store('fu-me')||'';
@@ -199,11 +220,11 @@ function replyOf(c){
 function hasNewReply(c){var l=c.leadId&&leads[c.leadId];return!!(l&&l.lastInboundAt&&c.status!=='done'&&c.sentAt&&l.lastInboundAt>c.sentAt)}
 function chanOf(e){return e.dir==='call'||e.channel==='Call'?'Call':e.channel==='LinkedIn'?'LinkedIn':e.channel==='Email'?'Email':'Other'}
 function leadName(lid){return(leads[lid]&&leads[lid].name)||lid}
-function busy(){return Object.keys(editing).length||Object.keys(editingDoc).length||Object.keys(editingTask).length||Object.keys(editingTtn).length||Object.keys(flagging).length||adding}
+function busy(){return Object.keys(editing).length||Object.keys(editingDoc).length||Object.keys(editingTask).length||Object.keys(editingTtn).length||Object.keys(flagging).length||adding||Object.keys(editingPost).length||Object.keys(postingPost).length||Object.keys(linkEdit).length||Object.keys(noteDraft).some(function(k){return noteDraft[k].text})}
 
 function load(quiet){
   return fetch(ROOT+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(v){
-    v=v||{};cards=v.cards||{};leads=v.leads||{};docs=v.docs||{};tasks=v.tasks||{};suggestions=v.suggestions||{};ttn=v.ttn||{};loadedOnce=true;render();
+    v=v||{};cards=v.cards||{};leads=v.leads||{};docs=v.docs||{};tasks=v.tasks||{};suggestions=v.suggestions||{};ttn=v.ttn||{};posts=v.posts||{};loadedOnce=true;render();
     if(!quiet)setStatus('Up to date '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}));
     surfaceReplies();expireWaiting();sendTasks();
   }).catch(function(e){setStatus('Could not load the board ('+e.message+'). Check your connection and refresh.',true);if(!loadedOnce)render()});
@@ -283,7 +304,7 @@ function saveItem(coll,id,mutate,tries){
     next.rev=((x.cur&&x.cur.rev)||0)+1;next.updatedAt=Date.now();
     return fetch(url,{method:'PUT',cache:'no-store',headers:{'if-match':x.etag,'Content-Type':'application/json'},body:JSON.stringify(next)}).then(function(r){
       if(r.status===412&&tries<2)return saveItem(coll,id,mutate,tries+1);
-      if(!r.ok)throw new Error('HTTP '+r.status);({docs:docs,tasks:tasks,cards:cards,suggestions:suggestions,ttn:ttn})[coll][id]=next;
+      if(!r.ok)throw new Error('HTTP '+r.status);({docs:docs,tasks:tasks,cards:cards,suggestions:suggestions,ttn:ttn,posts:posts})[coll][id]=next;
       var nl=(next.log||[]).slice(-1)[0],ol=x.cur&&(x.cur.log||[]).slice(-1)[0];
       if(nl&&(!ol||nl.at!==ol.at||nl.what!==ol.what))logActivity(coll,id,next,nl);
       return next;
@@ -298,6 +319,7 @@ function itemLabel(coll,x){
   if(coll==='docs')return(x.company||'')+' '+(x.type||'doc').toLowerCase();
   if(coll==='suggestions')return x.title||'a suggestion';
   if(coll==='ttn')return 'TTN: '+(x.contact||'')+(x.brand?' ('+x.brand+')':'');
+  if(coll==='posts')return 'Post: '+(x.title||x.id||'')+(x.episode?' ('+x.episode+')':'');
   return(x.lead||'')+(x.company?' ('+x.company+')':'')+(x.subject?': '+x.subject:'');
 }
 function logActivity(coll,id,x,e){
@@ -679,6 +701,144 @@ function ttnAct(id,a,art){
   }).then(function(x){setStatus(x===false?'That row was deleted.':a==='done'?'Done. It is under Done at the bottom.':'Reopened.',x===false);render()}).catch(function(err){setStatus('Not saved ('+err.message+'). Try again.',true)});
 }
 
+// Posts: social copy for each reel, loaded from the studio's *_posts.md by push.py posts
+// (Tom, 1 Dec: "an easy way ... so I can add notes or edits to your versions"). One card per
+// reel at /posts/<id>. Each platform goes Draft → Approved → Posted (or Not posting) on its
+// own. Claude's version stays in orig so edits show; push.py postedits lists them and the
+// open notes. Nothing posts from the board: copy, post by hand, tap Posted.
+var PLATS=['instagram','facebook','linkedin','youtube'];
+var LIMIT={instagram:2200,facebook:63206,linkedin:3000,title:100,desc:5000};
+var PST={draft:'Draft',approved:'Approved',posted:'Posted',skip:'Not posting'};
+function postList(){return Object.keys(posts).map(function(k){return posts[k]}).filter(Boolean)}
+function platKeys(p){var pl=p.platforms||{};var ks=PLATS.filter(function(k){return pl[k]});Object.keys(pl).forEach(function(k){if(ks.indexOf(k)<0)ks.push(k)});return ks}
+function pfields(k){return k==='youtube'?['title','desc']:['text']}
+function plen(s){return Array.from(String(s||'')).length}
+function cntHtml(k,f,s){var lim=f==='text'?LIMIT[k]:LIMIT[f],n=plen(s);return'<span class="cnt'+(lim&&n>lim?' over':'')+'" data-pcnt="'+f+'">'+n+(lim?' / '+lim:'')+'</span>'}
+function pedited(k,x){var o=x.orig||{};return pfields(k).some(function(f){return(x[f]||'')!==(o[f]||'')})}
+function postProgress(p){
+  var ks=platKeys(p).filter(function(k){return(p.platforms[k].status||'draft')!=='skip'});
+  var ap=ks.filter(function(k){var s=p.platforms[k].status;return s==='approved'||s==='posted'}).length,po=ks.filter(function(k){return p.platforms[k].status==='posted'}).length;
+  return{n:ks.length,ap:ap,po:po,done:po===ks.length};
+}
+function platHtml(p,k){
+  var x=p.platforms[k],st=x.status||'draft',ek=p.id+'|'+k,e=editingPost[ek],name=x.name||k;
+  var h='<div class="plat st-'+esc(st)+'" data-plat="'+esc(k)+'"><div class="ph"><span class="pn">'+esc(name)+'</span><span class="chips">';
+  if(pedited(k,x))h+='<span class="chip edited">Edited'+(x.editedBy?' by '+esc(x.editedBy):'')+'</span>';
+  h+='<span class="chip pst-'+esc(st)+'">'+esc(PST[st]||st)+(st==='approved'&&x.approvedBy?' by '+esc(x.approvedBy):'')+(st==='posted'?' '+esc(fmtWhen(x.postedAt))+(x.postedBy?' by '+esc(x.postedBy):''):'')+'</span></span></div>';
+  if(e){
+    if(e.conflict)h+='<div class="conflict">Someone else changed this copy while you were editing. <button class="btn" data-pa="keepmine">Keep mine</button> <button class="btn" data-pa="usesaved">Use saved version</button></div>';
+    h+='<div class="edit">';
+    pfields(k).forEach(function(f){h+='<div class="fl" style="padding:8px 0 0"><span>'+(f==='title'?'Title':f==='desc'?'Description':'Copy')+'</span>'+cntHtml(k,f,e.draft[f])+'</div><textarea data-pf="'+f+'"'+(f==='title'?' style="min-height:60px"':'')+'>'+esc(e.draft[f])+'</textarea>'});
+    h+='</div><div class="actions"><button class="btn primary" data-pa="save">Save</button><button class="btn" data-pa="cancel">Cancel</button>'+(st==='approved'?'<span class="cnt" style="align-self:center">Saving a change sends it back to Draft.</span>':'')+'</div>';
+    return h+'</div>';
+  }
+  pfields(k).forEach(function(f){h+='<div class="fl"><span>'+(f==='title'?'<b>Title</b>':f==='desc'?'<b>Description</b>':'')+'</span>'+cntHtml(k,f,x[f])+'</div><div class="msg">'+linkify(x[f]||'')+'</div>'});
+  if(pedited(k,x))h+='<details class="orig"><summary>Claude\'s version</summary>'+pfields(k).map(function(f){return'<div class="msg">'+linkify((x.orig||{})[f]||'')+'</div>'}).join('')+'</details>';
+  if(st==='posted'&&x.url)h+='<div class="links" style="padding:0 12px 8px"><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Live post ↗</a></div>';
+  if(postingPost[ek]!=null){
+    h+='<div class="edit"><label>Link to the live post (optional)</label><input data-pu="1" placeholder="https://" value="'+esc(postingPost[ek])+'"></div><div class="actions"><button class="btn go" data-pa="savepost">Save as posted</button><button class="btn" data-pa="cancelpost">Cancel</button></div>';
+    return h+'</div>';
+  }
+  h+='<div class="actions">'+pfields(k).map(function(f){return'<button class="btn'+(f!=='title'?' primary':'')+'" data-pa="copy" data-f="'+f+'">'+(f==='title'?'Copy title':f==='desc'?'Copy description':'Copy')+'</button>'}).join('');
+  if(st==='draft')h+='<button class="btn go" data-pa="approve">Approve</button><button class="btn" data-pa="edit">Edit</button><button class="btn" data-pa="skip">Not posting here</button>';
+  if(st==='approved')h+='<button class="btn go" data-pa="posted">Posted</button><button class="btn" data-pa="edit">Edit</button><button class="btn" data-pa="unapprove">Back to draft</button>';
+  if(st==='posted')h+='<button class="btn" data-pa="unpost">Undo posted</button>';
+  if(st==='skip')h+='<button class="btn" data-pa="unskip">Post it after all</button>';
+  return h+'</div></div>';
+}
+function postHtml(p){
+  var g=postProgress(p),nd=noteDraft[p.id]||{text:'',about:''};
+  var h='<article class="card post" data-post="'+esc(p.id)+'"><div class="top"><div class="lead">'+esc(p.title||p.id)+'</div><div class="chips">'+ownerChip(p.owner);
+  h+=g.done?'<span class="chip sent">All posted</span>':g.po?'<span class="chip sent">Posted '+g.po+'/'+g.n+'</span>':g.ap===g.n?'<span class="chip sent">Ready to post</span>':'<span class="chip">Approved '+g.ap+'/'+g.n+'</span>';
+  h+='</div></div>';
+  h+='<div class="vid"><span>Video</span><code>'+esc(p.file||'')+'</code><button class="btn" data-pa="copyfile">Copy file name</button>'+(p.videoLink?'<a href="'+esc(p.videoLink)+'" target="_blank" rel="noopener">Open video ↗</a>':'')+'<button class="btn link" data-pa="link">'+(p.videoLink?'Change link':'Add video link')+'</button></div>';
+  if(p.folder)h+='<div class="vid where">On Evan\'s PC in '+esc(p.folder)+'</div>';
+  if(linkEdit[p.id]!=null)h+='<div class="edit"><label>Video link (Drive, Dropbox…), or leave blank to remove it</label><input data-pl="1" placeholder="https://" value="'+esc(linkEdit[p.id])+'"></div><div class="actions"><button class="btn primary" data-pa="savelink">Save link</button><button class="btn" data-pa="cancellink">Cancel</button></div>';
+  platKeys(p).forEach(function(k){h+=platHtml(p,k)});
+  var ns=p.notes||[];
+  h+='<div class="pnotes"><div class="dh">Notes'+(ns.length?' ('+ns.filter(function(n){return!n.done}).length+' open)':'')+'</div>';
+  ns.forEach(function(n){h+='<div class="pnote'+(n.done?' done':'')+'"><div class="pm"><b>'+esc(n.by||'')+'</b><span>'+esc(fmtWhen(n.at))+'</span>'+(n.about?'<span class="chip">'+esc(n.about)+'</span>':'')+(n.done?'<span>done'+(n.doneBy?' by '+esc(n.doneBy):'')+'</span><button class="btn link" data-pa="noteopen" data-at="'+n.at+'">Reopen</button>':'<button class="btn link" data-pa="notedone" data-at="'+n.at+'">Mark done</button>')+'</div><div class="pt">'+linkify(n.text)+'</div></div>'});
+  h+='<div class="edit"><div class="row"><div><select data-pab="1"><option value="">About the whole reel</option>'+platKeys(p).map(function(k){var nm=p.platforms[k].name||k;return'<option'+(nd.about===nm?' selected':'')+'>'+esc(nm)+'</option>'}).join('')+'</select></div><div></div></div><textarea data-pn="1" placeholder="Add a note or an edit request for Claude">'+esc(nd.text)+'</textarea></div><div class="actions" style="padding:6px 0 0"><button class="btn" data-pa="addnote">Add note</button></div></div>';
+  var last=(p.log||[]).slice(-1)[0];
+  if(last)h+='<div class="log">Last: '+esc(last.by)+' '+esc(last.what)+', '+esc(fmtWhen(last.at))+'</div>';
+  return h+'</article>';
+}
+function postsView(){
+  var mine=postList().filter(function(p){return owner==='All'||p.owner===owner}),eps={};
+  mine.forEach(function(p){var ep=p.episode||'Other';(eps[ep]=eps[ep]||[]).push(p)});
+  var h='<div class="note" style="padding:12px 0 0">Post copy for each reel. Edit it or leave a note, approve each platform, then post it by hand and tap Posted. Nothing posts from the board.</div>';
+  var keys=Object.keys(eps).sort().reverse();
+  if(!keys.length)return h+'<div class="empty">'+(loadedOnce?'No post copy yet.':'Loading…')+'</div>';
+  keys.forEach(function(ep){
+    var ps=eps[ep].sort(function(a,b){return(a.order||0)-(b.order||0)||String(a.title).localeCompare(String(b.title))});
+    var open=ps.filter(function(p){return!postProgress(p).done}),done=ps.filter(function(p){return postProgress(p).done});
+    h+='<h2>'+esc(ep)+'</h2>'+(ps[0].epNote?'<div class="epnote">'+linkify(ps[0].epNote)+'</div>':'');
+    h+=open.length?open.map(postHtml).join(''):'<div class="empty" style="padding:14px 0">Every reel here is posted.</div>';
+    if(done.length)h+='<details class="donelist"><summary>All posted ('+done.length+')</summary>'+done.map(postHtml).join('')+'</details>';
+  });
+  return h;
+}
+function postAct(id,a,b){
+  var p=posts[id];if(!p)return;
+  var pe=b.closest('.plat'),k=pe&&pe.dataset.plat,ek=id+'|'+k,x=k&&p.platforms[k],name=x&&(x.name||k);
+  if(a==='copyfile')return copy(p.file||'',b);
+  if(a==='copy')return copy(x[b.dataset.f]||'',b);
+  if(a==='link'){linkEdit[id]=p.videoLink||'';render();var li=app.querySelector('[data-post="'+id+'"] [data-pl]');if(li)li.focus();return}
+  if(a==='cancellink'){delete linkEdit[id];blur();return render()}
+  if(a==='edit'){var f0={};pfields(k).forEach(function(f){f0[f]=x[f]||''});editingPost[ek]={start:f0,draft:JSON.parse(JSON.stringify(f0))};return render()}
+  if(a==='cancel'){delete editingPost[ek];blur();return render()}
+  if(a==='usesaved'){delete editingPost[ek];blur();return load(true)}
+  if(a==='posted'){postingPost[ek]='';render();var pu=app.querySelector('[data-post="'+id+'"] [data-plat="'+k+'"] [data-pu]');if(pu)pu.focus();return}
+  if(a==='cancelpost'){delete postingPost[ek];blur();return render()}
+  if(!meSel.value&&!confirm('Pick who you are at the top first, so we can see who did what. Continue anyway?'))return;
+  var msg='Saved.',mutate;
+  if(a==='save'||a==='keepmine'){
+    var e=editingPost[ek],force=a==='keepmine';
+    if(!pfields(k).some(function(f){return e.draft[f]!==e.start[f]})){delete editingPost[ek];blur();return render()}
+    mutate=function(cur){
+      var cx=cur&&cur.platforms&&cur.platforms[k];if(!cx)return false;
+      var clash=pfields(k).some(function(f){return e.draft[f]!==e.start[f]&&(cx[f]||'')!==e.start[f]&&(cx[f]||'')!==e.draft[f]});
+      if(clash&&!force){e.conflict=true;throw new Error('conflict')}
+      pfields(k).forEach(function(f){if(e.draft[f]!==e.start[f]||force)cx[f]=e.draft[f]});
+      var back=cx.status==='approved';if(back){cx.status='draft';cx.approvedBy=null;cx.approvedAt=null}
+      cx.editedBy=who();cx.editedAt=Date.now();addLog(cur,'edited the '+name+' copy'+(back?' (back to Draft)':''));return cur;
+    };
+    msg='Saved. Claude sees the edit next time it checks the posts.';
+  }else if(a==='savelink'){
+    var v=String(linkEdit[id]||'').trim();
+    mutate=function(cur){if(!cur)return false;cur.videoLink=v;addLog(cur,v?'set the video link':'removed the video link');return cur};
+  }else if(a==='addnote'){
+    var nd=noteDraft[id]||{},t=String(nd.text||'').trim();if(!t){setStatus('Write the note first.',true);return}
+    mutate=function(cur){if(!cur)return false;cur.notes=(cur.notes||[]).concat([{at:Date.now(),by:who(),text:t,about:nd.about||''}]);addLog(cur,'added a note'+(nd.about?' on '+nd.about:'')+': '+(t.length>80?t.slice(0,78)+'…':t));return cur};
+    msg='Note added. Claude picks it up next time it checks the posts.';
+  }else if(a==='notedone'||a==='noteopen'){
+    var at=+b.dataset.at;
+    mutate=function(cur){var n=cur&&(cur.notes||[]).filter(function(n){return n.at===at})[0];if(!n)return false;n.done=a==='notedone';n.doneBy=n.done?who():null;addLog(cur,(n.done?'marked a note done: ':'reopened a note: ')+(n.text.length>60?n.text.slice(0,58)+'…':n.text));return cur};
+  }else{
+    var url=String(postingPost[ek]||'').trim();
+    mutate=function(cur){
+      var cx=cur&&cur.platforms&&cur.platforms[k];if(!cx)return false;
+      if(a==='approve'){cx.status='approved';cx.approvedBy=who();cx.approvedAt=Date.now();addLog(cur,'approved the '+name+' copy')}
+      if(a==='unapprove'){cx.status='draft';cx.approvedBy=null;cx.approvedAt=null;addLog(cur,'moved the '+name+' copy back to Draft')}
+      if(a==='skip'){cx.status='skip';addLog(cur,'marked '+name+' as not posting')}
+      if(a==='unskip'){cx.status='draft';addLog(cur,'put '+name+' back to Draft')}
+      if(a==='savepost'){cx.status='posted';cx.postedAt=Date.now();cx.postedBy=who();cx.url=url;addLog(cur,'posted it on '+name+(url?': '+url:''))}
+      if(a==='unpost'){cx.status='approved';cx.postedAt=null;cx.postedBy=null;cx.url=null;addLog(cur,'undid Posted on '+name)}
+      return cur;
+    };
+    msg={approve:'Approved. Post it by hand, then tap Posted.',savepost:'Marked posted.'}[a]||'Saved.';
+  }
+  setStatus('Saving…');
+  saveItem('posts',id,mutate).then(function(r){
+    if(r===false){setStatus('That post or note is gone; reloading.',true);return load(true)}
+    if(a==='save'||a==='keepmine')delete editingPost[ek];
+    if(a==='savelink')delete linkEdit[id];
+    if(a==='addnote')delete noteDraft[id];
+    if(a==='savepost')delete postingPost[ek];
+    blur();setStatus(msg);render();
+  }).catch(function(err){if(err.message==='conflict'){setStatus('');blur();render();return}setStatus('Not saved ('+err.message+'). Your text is still here; try again.',true)});
+}
+
 // Suggestions come from the Granola check (10am, 1pm, 5pm, 8pm). Nothing reaches the
 // board until Tom or Evan taps Add; Dismiss keeps the suggestion on file.
 function suggList(){return Object.keys(suggestions).map(function(k){return suggestions[k]}).filter(Boolean)}
@@ -731,12 +891,15 @@ function render(){
   docList().forEach(function(d){if(d.status!=='shared'&&(owner==='All'||d.owner===owner))counts.docs++});
   counts.leads=Object.keys(leads).length;
   counts.ttn=ttnList().filter(function(r){return r.status!=='done'&&(owner==='All'||r.owner===owner)}).length;
+  counts.posts=postList().filter(function(p){return!postProgress(p).done&&(owner==='All'||p.owner===owner)}).length;
   var h='<div class="bar"><div class="tabs" id="tabs">';
-  ['suggested','todo','ttn','waiting','tasks','docs','archive','leads'].forEach(function(s){if(s==='suggested'&&!counts.suggested&&view!=='suggested')return;h+='<button class="tab '+s+'" data-view="'+s+'" aria-pressed="'+(view===s)+'"><span class="ic">'+TABICON[s]+'</span><span class="t">'+TABS[s]+(counts[s]!=null?'<span class="n">'+counts[s]+'</span>':'')+'</span></button>'});
+  ['suggested','todo','ttn','waiting','tasks','docs','posts','archive','leads'].forEach(function(s){if(s==='suggested'&&!counts.suggested&&view!=='suggested')return;h+='<button class="tab '+s+'" data-view="'+s+'" aria-pressed="'+(view===s)+'"><span class="ic">'+TABICON[s]+'</span><span class="t">'+TABS[s]+(counts[s]!=null?'<span class="n">'+counts[s]+'</span>':'')+'</span></button>'});
   h+='</div><div class="subbar"><span class="spacer"></span>';
   if(view!=='leads')['All','Tom','Evan'].forEach(function(o){h+='<button class="who" data-owner="'+o+'" aria-pressed="'+(owner===o)+'">'+o+'</button>'});
-  h+='<button class="add" data-a="new">+ Add</button></div></div><div id="status"></div>';
+  if(view!=='posts')h+='<button class="add" data-a="new">+ Add</button>';
+  h+='</div></div><div id="status"></div>';
   if(view==='leads')h+=openLead?leadView(openLead):leadsView();
+  else if(view==='posts')h+=postsView();
   else if(view==='archive')h+=archiveView();
   else if(view==='docs')h+=docsView();
   else if(view==='tasks')h+=tasksView();
@@ -759,7 +922,15 @@ function collect(art,attr){var d={};art.querySelectorAll('['+attr+']').forEach(f
 function blur(){if(document.activeElement)document.activeElement.blur()}
 
 app.addEventListener('wheel',function(ev){var ts=ev.target.closest&&ev.target.closest('.tabs');if(!ts||Math.abs(ev.deltaX)>Math.abs(ev.deltaY)||ts.scrollWidth<=ts.clientWidth)return;var max=ts.scrollWidth-ts.clientWidth;if((ev.deltaY<0&&ts.scrollLeft<=0)||(ev.deltaY>0&&ts.scrollLeft>=max))return;ev.preventDefault();ts.scrollLeft+=ev.deltaY},{passive:false});
-app.addEventListener('input',function(ev){if(ev.target.id==='lq'){leadQuery=ev.target.value;render()}});
+app.addEventListener('input',function(ev){
+  var el=ev.target;if(el.id==='lq'){leadQuery=el.value;render();return}
+  var pa=el.closest&&el.closest('.post');if(!pa)return;var pid=pa.dataset.post,pl=el.closest('.plat'),ek=pid+'|'+(pl&&pl.dataset.plat);
+  // keep what is typed in state, so a redraw never loses it
+  if(el.dataset.pf&&editingPost[ek]){editingPost[ek].draft[el.dataset.pf]=el.value;var c=pl.querySelector('[data-pcnt="'+el.dataset.pf+'"]');if(c)c.outerHTML=cntHtml(pl.dataset.plat,el.dataset.pf,el.value)}
+  if(el.dataset.pu)postingPost[ek]=el.value;
+  if(el.dataset.pl)linkEdit[pid]=el.value;
+  if(el.dataset.pn||el.dataset.pab){var nd=noteDraft[pid]=noteDraft[pid]||{text:'',about:''};if(el.dataset.pn)nd.text=el.value;else nd.about=el.value}
+});
 app.addEventListener('click',function(ev){
   var lk=ev.target.closest('[data-lead]');
   if(lk&&!ev.target.closest('.edit')){view='leads';openLead=lk.dataset.lead;adding=null;convFilter='All';store('fu-view',view);window.scrollTo(0,0);return render()}
@@ -772,6 +943,7 @@ app.addEventListener('click',function(ev){
   if(b.dataset.xa){var xart=b.closest('.ttnrow');return ttnAct(xart.dataset.ttn,b.dataset.xa,xart)}
   if(b.dataset.ta){var tart=b.closest('.task');return taskAct(tart.dataset.task,b.dataset.ta,tart)}
   if(b.dataset.sa){return suggAct(b.closest('.sugg').dataset.sugg,b.dataset.sa)}
+  if(b.dataset.pa){return postAct(b.closest('.post').dataset.post,b.dataset.pa,b)}
   if(b.dataset.why){var tw=b.closest('.card').querySelector('[data-x="why"]');tw.value=(tw.value.trim()?tw.value.trim()+'. ':'')+b.dataset.why+': ';tw.focus();tw.setSelectionRange(tw.value.length,tw.value.length);return}
   var a=b.dataset.a;if(!a)return;
   if(a==='new'&&view==='tasks'){
