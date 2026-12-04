@@ -421,7 +421,7 @@ function cardHtml(c){
     h+='<div class="actions">';
     if(c.body)h+='<button class="btn primary" data-a="copybody">Copy message</button>';
     if(c.subject)h+='<button class="btn" data-a="copysubj">Copy subject</button>';
-    h+='<button class="btn go" data-a="sent">Email sent</button><button class="btn" data-a="edit">Edit</button><button class="btn" data-a="flag">Needs changing</button><button class="btn" data-a="dismiss">Not needed</button>';
+    h+='<button class="btn go" data-a="sent">'+(/inmail/i.test(c.channel||'')?'InMail sent':/linkedin/i.test(c.channel||'')?'Message sent':'Email sent')+'</button><button class="btn" data-a="edit">Edit</button><button class="btn" data-a="flag">Needs changing</button><button class="btn" data-a="dismiss">Not needed</button>';
     if(c.leadId)h+='<button class="btn link" data-lead="'+esc(c.leadId)+'">History</button>';
     h+='</div>';
   }else{
