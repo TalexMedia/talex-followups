@@ -80,6 +80,9 @@ h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:1.4rem;letter-s
 .chip{font-size:.75rem;font-weight:500;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--txt2);background:var(--surface2);white-space:nowrap}
 .chip.tom{border-color:var(--o-border);color:var(--o);background:var(--o-dim)}
 .chip.evan{border-color:var(--blue-border);color:var(--blue);background:var(--blue-bg)}
+.sender{font-weight:700;font-size:.85rem;padding:6px 16px;border-bottom:1px solid var(--border);background:var(--surface2);color:var(--txt2)}
+.sender.tom{background:var(--o-dim);color:var(--o);border-color:var(--o-border)}
+.sender.evan{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border)}
 .chip.due-over{border-color:var(--red-border);color:var(--red);background:var(--red-bg)}
 .chip.due-today{border-color:var(--amber-border);color:var(--amber);background:var(--amber-bg)}
 .chip.sent{border-color:var(--green-border);color:var(--green);background:var(--green-bg)}
@@ -379,7 +382,8 @@ function leadSub(lid){var l=lid&&leads[lid];if(!l||!(l.title||l.linkedin))return
 function cardHtml(c){
   var id=esc(c.id),t=today();
   var cls='card'+(c.status!=='done'&&c.due&&c.due<t?' overdue':(c.status!=='done'&&c.due===t?' today':''));
-  var h='<article class="'+cls+'" data-id="'+id+'"><div class="top"><div class="lead">'+leadLink(c.leadId,c.lead)+(c.company?' <span class="co">· '+esc(c.company)+'</span>':'')+leadSub(c.leadId)+'</div><div class="chips">';
+  // who sends this one, in a band across the top of the card (Evan 2026-12-04)
+  var h='<article class="'+cls+'" data-id="'+id+'">'+(c.status==='todo'?'<div class="sender '+(c.owner==='Evan'?'evan':c.owner==='Tom'?'tom':'')+'">'+(c.owner?esc(c.owner)+' sends this':'Who sends this? Set the owner with Edit')+'</div>':'')+'<div class="top"><div class="lead">'+leadLink(c.leadId,c.lead)+(c.company?' <span class="co">· '+esc(c.company)+'</span>':'')+leadSub(c.leadId)+'</div><div class="chips">';
   h+=ownerChip(c.owner);
   if(c.flag&&c.status==='todo')h+='<span class="chip flag">Needs a rewrite</span>';
   var rp=c.status!=='done'?replyOf(c):null;
